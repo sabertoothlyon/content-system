@@ -1,0 +1,347 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Content System — Dinosaur Creator Planner</title>
+<meta name="description" content="Six-prompt content system: audience map, pillars, 30-day calendar, hook factory, caption writer, weekly review. Dinosaur/Kualoa preset, on-device, no AI API.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;900&family=Rajdhani:wght@500;600;700&family=Share+Tech+Mono&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#050911;--panel:rgba(8,22,40,.92);--cy:#00f0ff;--or:#ffaa00;--tx:#dff7ff;--mut:#8fb8c9;--line:rgba(0,240,255,.32);--clip:polygon(14px 0,100% 0,100% calc(100% - 14px),calc(100% - 14px) 100%,0 100%,0 14px)}
+*{box-sizing:border-box}[hidden]{display:none!important}body{margin:0;font-family:Rajdhani,system-ui,sans-serif;background:var(--bg);color:var(--tx);background-image:linear-gradient(rgba(0,240,255,.05) 1px,transparent 1px),linear-gradient(90deg,rgba(0,240,255,.05) 1px,transparent 1px);background-size:36px 36px}
+header{padding:22px 64px 4px 16px;max-width:1100px;margin:auto}
+.kicker{font-family:"Share Tech Mono",monospace;font-size:11px;letter-spacing:.34em;color:var(--or);text-transform:uppercase}
+h1{margin:4px 0 0;font-family:Orbitron,sans-serif;font-weight:900;font-size:clamp(26px,6vw,44px);letter-spacing:.05em;color:#fff}h1 b{color:var(--cy)}h1 i{color:var(--or);font-style:normal}
+.sub{color:var(--mut);margin:8px 0 0;font-size:17px;line-height:1.45;max-width:760px}
+main{max-width:1100px;margin:auto;padding:16px}
+.card{background:var(--panel);border:1px solid var(--line);clip-path:var(--clip);padding:16px;margin:14px 0}
+h2{font-family:Orbitron,sans-serif;font-size:19px;letter-spacing:.05em;color:#fff;margin:0 0 6px}h2 .n{color:var(--or)}
+.hint{color:var(--mut);margin:0 0 12px;line-height:1.4}
+label{display:block;font-weight:700;letter-spacing:.03em;margin:10px 0 4px;color:#fff}
+input,textarea,select{width:100%;background:rgba(0,240,255,.05);border:1px solid var(--line);color:var(--tx);padding:11px;font:600 16px Rajdhani,sans-serif;border-radius:2px}
+textarea{min-height:64px;resize:vertical}input:focus,textarea:focus,select:focus{outline:2px solid var(--or);outline-offset:1px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:0 16px}@media(max-width:640px){.grid{grid-template-columns:1fr}}
+button{border:1px solid var(--line);background:rgba(0,240,255,.08);color:var(--tx);padding:11px 16px;cursor:pointer;font:700 16px Rajdhani,sans-serif;letter-spacing:.03em;clip-path:polygon(9px 0,100% 0,100% calc(100% - 9px),calc(100% - 9px) 100%,0 100%,0 9px);min-height:44px}
+button:hover{border-color:var(--cy)}button.primary{background:var(--cy);color:#03222b;border-color:var(--cy)}button.warn{background:rgba(255,170,0,.14);border-color:rgba(255,170,0,.55)}
+.bar{display:flex;gap:10px;flex-wrap:wrap;margin:14px 0;align-items:center}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin:16px 0 4px}.tabs button[aria-selected=true]{background:var(--or);color:#2b1a00;border-color:var(--or)}
+.out{white-space:pre-wrap;line-height:1.5;font-size:16px;background:rgba(0,0,0,.28);border:1px solid rgba(0,240,255,.18);padding:14px;max-height:520px;overflow:auto}
+.out b{color:var(--cy)}
+table{width:100%;border-collapse:collapse;font-size:15px}th,td{border:1px solid rgba(0,240,255,.2);padding:7px;text-align:left;vertical-align:top}th{color:var(--or);font-family:"Share Tech Mono",monospace;font-size:12px;letter-spacing:.08em}
+.tblwrap{overflow:auto;max-height:560px}
+#menuBtn{position:fixed;top:12px;right:12px;z-index:60;width:48px;height:48px;padding:0;font-size:20px;background:rgba(5,9,17,.92)}
+#panel{position:fixed;top:68px;right:12px;z-index:59;width:min(340px,calc(100vw - 24px));max-height:calc(100dvh - 84px);overflow:auto;background:var(--panel);border:1px solid var(--line);clip-path:var(--clip);padding:16px;display:none}
+body.ui-open #panel{display:block}
+#toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:var(--or);color:#2b1a00;font-weight:700;padding:10px 18px;z-index:70;display:none;clip-path:polygon(9px 0,100% 0,100% calc(100% - 9px),calc(100% - 9px) 100%,0 100%,0 9px)}
+.pill{display:inline-block;border:1px solid var(--line);padding:2px 10px;margin:2px;border-radius:20px;color:var(--cy);font-weight:700}
+.stat{display:inline-block;margin:4px 14px 4px 0}.stat b{color:var(--or);font-size:22px}
+footer{color:var(--mut);text-align:center;padding:24px 16px 40px;font-size:14px}
+</style></head><body>
+<button id="menuBtn" aria-label="Toggle options" aria-expanded="false">☰</button>
+<aside id="panel" aria-label="Options">
+<h2>Options</h2>
+<label for="platform">Platform</label>
+<select id="platform"><option>Instagram Reels</option><option>TikTok</option><option>YouTube Shorts</option><option>Instagram + TikTok</option><option>Threads</option></select>
+<label for="tone">Tone</label>
+<select id="tone"><option>Playful expert</option><option>Deadpan builder</option><option>Educational</option><option>Hype</option><option>Quiet craftsman</option></select>
+<label for="freq">Posts per week</label>
+<select id="freq"><option>3</option><option selected>5</option><option>7</option></select>
+<div class="bar"><button id="exportBtn" class="primary">⬇ Export Markdown</button><button id="copyAllBtn">Copy all 6 prompts</button></div>
+<div class="bar"><button id="dinoBtn" class="warn">🦖 Dinosaur preset</button><button id="blankBtn">Blank niche</button></div>
+<p class="hint">On-device only. Inputs save in this browser. No AI API — templates + heuristics generate everything locally; the filled prompts are copy-ready for any AI chat.</p>
+</aside>
+
+<header>
+<div class="kicker">SiOV Creator Tools · Six-Prompt System</div>
+<h1>CONTENT <b>SYSTEM</b> <i>🦖</i></h1>
+<p class="sub">Audience map → pillars → 30-day calendar → hook factory → caption writer → weekly review. Prefilled for Andy's dinosaur / Kualoa niche — edit any field to retarget it.</p>
+</header>
+<main>
+<section class="card" aria-label="Inputs">
+<h2>Your niche</h2>
+<div class="grid">
+<div><label for="niche">Niche</label><input id="niche"></div>
+<div><label for="audience">Audience</label><input id="audience"></div>
+<div><label for="offer">Offer / thing you want them to do</label><input id="offer"></div>
+<div><label for="goal">Goal this month</label><input id="goal"></div>
+</div>
+<label for="pillarsIn">Content pillars (comma separated, 3–5)</label><input id="pillarsIn">
+<label for="voice">Voice sample (paste 2–3 of your own captions)</label><textarea id="voice"></textarea>
+<div class="bar"><button id="genBtn" class="primary">⚙ Generate system</button><button id="shuffleBtn">🎲 Shuffle calendar</button><span id="savedNote" class="hint"></span></div>
+</section>
+
+<nav class="tabs" role="tablist" aria-label="System sections">
+<button role="tab" data-tab="map" aria-selected="true">1 Audience Map</button>
+<button role="tab" data-tab="pillars" aria-selected="false">2 Pillars</button>
+<button role="tab" data-tab="cal" aria-selected="false">3 30-Day Calendar</button>
+<button role="tab" data-tab="hooks" aria-selected="false">4 Hook Factory</button>
+<button role="tab" data-tab="caps" aria-selected="false">5 Caption Writer</button>
+<button role="tab" data-tab="review" aria-selected="false">6 Weekly Review</button>
+<button role="tab" data-tab="prompts" aria-selected="false">✉ 6 Prompts</button>
+</nav>
+
+<section class="card tabpane" id="pane-map"><h2><span class="n">01</span> Audience Map</h2><p class="hint">Who they are, what they want, what stops them, and the words they actually use.</p><div class="out" id="mapOut"></div><div class="bar"><button data-copy="mapOut">Copy</button></div></section>
+
+<section class="card tabpane" id="pane-pillars" hidden><h2><span class="n">02</span> Content Pillars</h2><p class="hint">Four repeatable buckets. Every post belongs to exactly one.</p><div id="pillarsOut"></div><div class="bar"><button data-copy="pillarsText">Copy</button></div><div class="out" id="pillarsText" hidden></div></section>
+
+<section class="card tabpane" id="pane-cal" hidden><h2><span class="n">03</span> 30-Day Calendar</h2><p class="hint">Pillar rotation, format rotation, a hook and a CTA for every posting day. Rest days stay rest days.</p><div class="tblwrap"><table id="calTable"><thead><tr><th>Day</th><th>Pillar</th><th>Format</th><th>Hook / topic</th><th>CTA</th></tr></thead><tbody></tbody></table></div><div class="bar"><button id="calCopyBtn">Copy calendar</button><button id="exportBtn2" class="primary">⬇ Export Markdown</button></div></section>
+
+<section class="card tabpane" id="pane-hooks" hidden><h2><span class="n">04</span> Hook Factory</h2>
+<label for="hookTopic">Topic</label><input id="hookTopic">
+<div class="bar"><button id="hooksBtn" class="primary">Generate 20 hooks</button><button data-copy="hooksOut">Copy</button></div>
+<div class="out" id="hooksOut"></div></section>
+
+<section class="card tabpane" id="pane-caps" hidden><h2><span class="n">05</span> Caption Writer</h2>
+<div class="grid"><div><label for="capTopic">Post topic</label><input id="capTopic"></div>
+<div><label for="capHook">Opening hook (optional)</label><input id="capHook"></div></div>
+<div class="bar"><button id="capsBtn" class="primary">Write 3 captions</button><button data-copy="capsOut">Copy</button></div>
+<div class="out" id="capsOut"></div></section>
+
+<section class="card tabpane" id="pane-review" hidden><h2><span class="n">06</span> Weekly Review</h2>
+<p class="hint">Enter this week's posts. Engagement rate = (likes+comments+shares+saves) ÷ views.</p>
+<div class="tblwrap"><table id="revTable"><thead><tr><th>Post</th><th>Pillar</th><th>Views</th><th>Likes</th><th>Comments</th><th>Shares</th><th>Saves</th><th>Follows</th><th>Eng %</th><th></th></tr></thead><tbody></tbody></table></div>
+<div class="bar"><button id="addRowBtn">+ Add post</button><button id="reviewBtn" class="primary">Run review</button><button data-copy="reviewOut">Copy</button></div>
+<div id="reviewStats"></div><div class="out" id="reviewOut"></div></section>
+
+<section class="card tabpane" id="pane-prompts" hidden><h2>✉ The 6 filled prompts</h2><p class="hint">Copy-ready for Claude / ChatGPT / any AI — already filled with your niche, audience and voice.</p><div class="out" id="promptsOut"></div><div class="bar"><button data-copy="promptsOut" class="primary">Copy all 6</button></div></section>
+</main>
+<footer>Content System · SiOV creator tool · runs entirely in your browser</footer>
+<div id="toast" role="status"></div>
+
+<script>
+"use strict";
+const $=id=>document.getElementById(id);
+const DINO={niche:"Dinosaur games & rigged 3D creatures built in the browser, from Kualoa Ranch, Hawaiʻi",
+audience:"Dinosaur fans, indie game devs, Jurassic Park nostalgics, Hawaiʻi/Kualoa visitors, low-poly 3D hobbyists",
+offer:"Play the free browser games (portfolio link in bio) and follow the build",
+goal:"Grow saves + shares from dinosaur/dev accounts; drive portfolio plays",
+pillars:"Dinosaur Builds, Kualoa Field, Rigged Models, Creator Tools",
+voice:"Built a raptor that actually locks its feet when it runs. No rig, just code. 🦖\nSecret Island, but you wash up there. Gather, build, signal the boat. 🏝️\nSame island, scary mode on. The eyes give it away. 🌑",
+hookTopic:"a velociraptor with procedural foot-locking animation",capTopic:"Triceratops charge animation in the browser showcase"};
+const BLANK={niche:"",audience:"",offer:"",goal:"",pillars:"Teach, Show, Story, Sell",voice:"",hookTopic:"",capTopic:""};
+let seed=7;
+function rng(){seed=(seed*1103515245+12345)&0x7fffffff;return seed/0x7fffffff}
+function pick(a){return a[Math.floor(rng()*a.length)]}
+function shuffle(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(rng()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+function toast(m){const t=$("toast");t.textContent=m;t.style.display="block";setTimeout(()=>t.style.display="none",1800)}
+function copyText(t){if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(t).then(()=>toast("Copied ✓"),()=>fallbackCopy(t))}else fallbackCopy(t)}
+function fallbackCopy(t){const ta=document.createElement("textarea");ta.value=t;document.body.appendChild(ta);ta.select();try{document.execCommand("copy");toast("Copied ✓")}catch(e){toast("Copy failed — select manually")}ta.remove()}
+function esc(s){return String(s||"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]))}
+function val(id){return $(id).value.trim()}
+function pillars(){return val("pillarsIn").split(",").map(s=>s.trim()).filter(Boolean).slice(0,5)}
+function isDino(){return /dinosaur|kualoa|raptor/i.test(val("niche")+" "+val("pillarsIn"))}
+function save(){const d={};["niche","audience","offer","goal","pillarsIn","voice","hookTopic","capTopic","platform","tone","freq"].forEach(id=>d[id]=$(id).value);try{localStorage.setItem("content-system",JSON.stringify(d));$("savedNote").textContent="Saved in this browser ✓"}catch(e){}}
+function load(){let d=null;try{d=JSON.parse(localStorage.getItem("content-system"))}catch(e){}
+ const src=d&&d.niche?d:null;
+ $("niche").value=src?src.niche:DINO.niche;$("audience").value=src?src.audience:DINO.audience;
+ $("offer").value=src?src.offer:DINO.offer;$("goal").value=src?src.goal:DINO.goal;
+ $("pillarsIn").value=src?src.pillarsIn:DINO.pillars;$("voice").value=src?src.voice:DINO.voice;
+ $("hookTopic").value=src&&src.hookTopic?src.hookTopic:DINO.hookTopic;$("capTopic").value=src&&src.capTopic?src.capTopic:DINO.capTopic;
+ if(src){if(src.platform)$("platform").value=src.platform;if(src.tone)$("tone").value=src.tone;if(src.freq)$("freq").value=src.freq}}
+function applyPreset(p){$("niche").value=p.niche;$("audience").value=p.audience;$("offer").value=p.offer;$("goal").value=p.goal;$("pillarsIn").value=p.pillars;$("voice").value=p.voice;$("hookTopic").value=p.hookTopic;$("capTopic").value=p.capTopic;generate()}
+
+/* ---------- 1 Audience map ---------- */
+function audienceMap(){
+ const d=isDino(),niche=val("niche")||"your niche",aud=val("audience")||"your audience";
+ const seg=d?[
+  ["Dinosaur fans","Want the creatures to feel alive, not rubber. Share anything with a convincing raptor, T. rex or triceratops.","Stop: 'another AI dinosaur.' Win them with motion quality + a playable link.","Words: rigged, procedural, foot locking, scary mode, Jurassic"],
+  ["Indie / browser game devs","Want techniques they can steal: Three.js, single-file builds, perf tricks, named animation terms.","Stop: vague 'make it smoother.' Win with numbers — triangles, draw calls, before/after.","Words: Three.js, instancing, LOD, impostors, 262KB, headless"],
+  ["Kualoa / Hawaiʻi people","Want the real place: Secret Island, Koʻolau ridges, ranch roads, tour-guide insider view.","Stop: generic tropical stock. Win with recognisable geography.","Words: Kualoa, Secret Island, Mokoliʻi, Koʻolau, Windward"],
+  ["Low-poly / cozy 3D hobbyists","Want tiny-world dioramas, flat-clean colour, satisfying loops.","Stop: grainy realism. Win with clean shapes + diorama mode.","Words: low poly, flat clean, diorama, tiny world"]]
+ :[["Core fans","Want depth in "+niche+".","Stop: generic advice. Win with specifics only you know.","Words: your niche's own vocabulary"],
+   ["Peers / practitioners","Want steal-able technique.","Stop: fluff. Win with numbers and before/after.","Words: process, workflow, breakdown"],
+   ["Curious newcomers","Want a fast, satisfying first win.","Stop: jargon walls. Win with a 10-second payoff.","Words: beginner, first time, watch this"],
+   ["Buyers","Want proof it works for people like them.","Stop: hype. Win with results + a clear next step.","Words: results, case study, start here"]];
+ let t="AUDIENCE MAP — "+niche+"\nAudience: "+aud+"\nOffer: "+(val("offer")||"—")+"\nGoal: "+(val("goal")||"—")+"\n";
+ seg.forEach((s,i)=>{t+="\n"+(i+1)+". "+s[0]+"\n   Wants: "+s[1]+"\n   Friction / unlock: "+s[2]+"\n   "+s[3]+"\n"});
+ t+="\nPosting rule: every post names one segment, opens on their want in the first 2 seconds, ends on the offer.";
+ return t;
+}
+/* ---------- 2 Pillars ---------- */
+const PILLAR_DETAIL={
+ "Dinosaur Builds":{what:"New dinosaur game/showcase builds: patrols, pounces, scary mode, castaway survival.",formats:"Screen-recorded gameplay, before/after, devlog voiceover",cadence:"2×/week",cta:"Play it free — link in bio"},
+ "Kualoa Field":{what:"The real ranch: Secret Island, valley roads, horses, weather, tour-guide eye.",formats:"Field clips, drive-throughs, photo carousels",cadence:"1–2×/week",cta:"Follow for Kualoa from the inside"},
+ "Rigged Models":{what:"The 79-model rigged library + procedural animation terms applied live.",formats:"Turntables, term-by-term breakdowns, close-ups",cadence:"1×/week",cta:"Browse the rigged library — link in bio"},
+ "Creator Tools":{what:"Single-file HTML tools: panorama stitch, sphere capture, bookbinder, video shrink.",formats:"30-second tool demos, problem→fix",cadence:"1×/week",cta:"Try the tool — link in bio"}};
+function pillarText(){
+ const ps=pillars();let t="CONTENT PILLARS\n";
+ ps.forEach((p,i)=>{const d=PILLAR_DETAIL[p]||{what:"Repeatable posts about "+p+" for "+(val("audience")||"your audience")+".",formats:"Short video, carousel, story",cadence:"1×/week",cta:val("offer")||"Follow for more"};
+  t+="\n"+(i+1)+". "+p+"\n   What: "+d.what+"\n   Formats: "+d.formats+"\n   Cadence: "+d.cadence+"\n   CTA: "+d.cta+"\n"});
+ return t;
+}
+function renderPillars(){
+ $("pillarsOut").innerHTML=pillars().map(p=>{const d=PILLAR_DETAIL[p]||{what:"Posts about "+p+".",formats:"Short video · carousel",cadence:"1×/week",cta:val("offer")};
+  return '<p><span class="pill">'+esc(p)+'</span> '+esc(d.what)+'<br><span class="hint">'+esc(d.formats)+' · '+esc(d.cadence)+' · CTA: '+esc(d.cta)+'</span></p>'}).join("");
+ $("pillarsText").textContent=pillarText();
+}
+/* ---------- 3 Calendar ---------- */
+const TOPICS_DINO={
+ "Dinosaur Builds":["Raptor pounce, foot locking close-up","Scary mode on vs off, same camera","Triceratops charge anticipation","Castaway: first 60 seconds wash-up","All 8 dinosaurs patrol timelapse","Gunpowder barrel chain explosion","Diorama night campfire dinosaurs","Parasaurolophus bound hang-time","Stegosaurus tail display","Rescue boat ending speedrun"],
+ "Kualoa Field":["Secret Island at golden hour","Drive the valley road, route fade on","Mokoliʻi from the water","Trade shower rolling over the Koʻolau","Horses at the ranch, morning","Low-poly Kualoa vs real Kualoa split","Ocean Voyage boat route","Flora test: 22 native species","Rain ruts in the dirt road","Sunrise over Kāneʻohe Bay"],
+ "Rigged Models":["15 animation terms on one raptor","Blender raptor turntable","Foot locking: skate = 0 proof","Counter-rotation explained with a triceratops","79 rigged models, pick your favourite","Procedural vs rigged: honest comparison","Tail overlapping action slow-mo","Anticipation crouch frame-by-frame","Showcase library tour","Hand IK partial: what it can't do"],
+ "Creator Tools":["Stitch 3 photos into a panorama","Capture a full sphere with your phone","Shrink a video to fit WhatsApp","PDF to markdown, token savings","Bind a PDF into a real booklet","Seed shuffle: same valley, new forest","Impostor trees: 291k at 2 triangles","Boids fish that flee predators","Deformable sand trails","One HTML file, whole game"]};
+const FORMATS=["Reel: screen-record + captions","Reel: before/after","Carousel: breakdown","Reel: talking head / voiceover","Photo + story poll","Reel: loopable moment","Carousel: checklist"];
+const CTAS_DINO=["Play free — link in bio","Save this for your next build","Follow the build","Comment your pick","Share with a dinosaur fan","Try it — link in bio"];
+function calendarRows(){
+ const ps=pillars(),freq=parseInt($("freq").value,10)||5,d=isDino();
+ const pools={};ps.forEach(p=>pools[p]=shuffle((TOPICS_DINO[p]||[]).length?TOPICS_DINO[p]:["Teach one "+p+" fundamental","Show a "+p+" before/after","Tell a "+p+" story","Answer a "+p+" question","Break down a "+p+" mistake","Share a "+p+" checklist","Demo a "+p+" result","Myth-bust a "+p+" belief","Behind the scenes: "+p,"Recap best "+p+" post"]));
+ const rows=[];let pi=0;
+ for(let day=1;day<=30;day++){
+  const dow=(day-1)%7,postDay=freq>=7||(freq===5?dow<5:[0,2,4].includes(dow));
+  if(!postDay){rows.push({day,pillar:"— rest —",format:"Story / engage 10 min",hook:"Reply to comments, save 3 reference posts",cta:"—"});continue}
+  const p=ps[pi%ps.length];pi++;
+  const hook=pools[p].length?pools[p].pop():p+" post";
+  rows.push({day,pillar:p,format:pick(FORMATS),hook,cta:d?pick(CTAS_DINO):(val("offer")||"Follow for more")});
+ }
+ return rows;
+}
+let calRows=[];
+function renderCalendar(){
+ calRows=calendarRows();
+ $("calTable").querySelector("tbody").innerHTML=calRows.map(r=>"<tr><td>"+r.day+"</td><td>"+esc(r.pillar)+"</td><td>"+esc(r.format)+"</td><td>"+esc(r.hook)+"</td><td>"+esc(r.cta)+"</td></tr>").join("");
+}
+function calendarMarkdown(){
+ let t="## 30-Day Calendar — "+(val("niche")||"Content System")+"\n\n| Day | Pillar | Format | Hook / topic | CTA |\n|---|---|---|---|---|\n";
+ calRows.forEach(r=>t+="| "+r.day+" | "+r.pillar+" | "+r.format+" | "+r.hook+" | "+r.cta+" |\n");
+ return t;
+}
+/* ---------- 4 Hooks ---------- */
+function hooksFor(topic){
+ topic=topic||"this build";const d=isDino();
+ const T=[
+  ["Curiosity","I gave "+topic+" one rule and it changed everything"],
+  ["Curiosity","Nobody tells you this about "+topic],
+  ["Curiosity","What happens if "+topic+" runs for 30 days straight?"],
+  ["Curiosity","The part of "+topic+" I almost deleted"],
+  ["Contrast","'Make it smoother' vs 15 named techniques — "+topic],
+  ["Contrast","Before: rubber. After: "+topic],
+  ["Contrast","Same scene, same camera. Only "+topic+" changed"],
+  ["Contrast","Expensive way vs one HTML file: "+topic],
+  ["Number","3 things "+topic+" does that look illegal"],
+  ["Number","15 words that fixed "+topic],
+  ["Number","291,000 trees, 2 triangles each — "+topic],
+  ["Number","60 seconds of "+topic+", no cuts"],
+  ["Mistake","I built "+topic+" wrong for a week"],
+  ["Mistake","The bug that made "+topic+" skate"],
+  ["Mistake","Stop doing this to "+topic],
+  ["Mistake","My first "+topic+" was embarrassing. Here's the fix"],
+  ["Identity",d?"POV: the raptor finally locks its feet":"POV: it finally works"],
+  ["Identity",d?"Kualoa, but make it a game you can play free":"Made for people who love this stuff"],
+  ["Identity","For the ones who save every dinosaur reel"],
+  ["Identity","If you grew up on Jurassic Park, watch "+topic]];
+ let t="HOOK FACTORY — "+topic+"\n";let last="";
+ T.forEach(h=>{if(h[0]!==last){t+="\n["+h[0]+"]\n";last=h[0]}t+="• "+h[1]+"\n"});
+ t+="\nRule: first 2 seconds = the hook, on screen as text. No logo, no intro.";
+ return t;
+}
+/* ---------- 5 Captions ---------- */
+function voiceTraits(){
+ const v=val("voice");const lines=v.split(/\n+/).filter(Boolean);
+ const emoji=(v.match(/[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}]/gu)||[]).length;
+ const avg=lines.length?Math.round(lines.join(" ").split(/\s+/).length/lines.length):12;
+ return{short:avg<=14,emoji:emoji>0,excl:/!/.test(v)};
+}
+function captionsFor(topic,hook){
+ topic=topic||"today's build";const d=isDino(),vt=voiceTraits(),tone=$("tone").value;
+ const tags=d?"#dinosaurs #gamedev #threejs #lowpoly #kualoa #hawaii #indiedev #proceduralanimation":"#"+(val("niche").split(/\s+/).slice(0,3).join("").toLowerCase()||"creator")+" #buildinpublic";
+ const e=vt.emoji?(d?" 🦖":" ✨"):"";
+ const open=hook||(d?"It finally moves like it should.":"This finally works.");
+ const c1=open+"\n"+topic+" — built in the browser, free to play."+e+"\nLink in bio. Save this one.\n"+tags;
+ const c2=(vt.short?"Short version: it works.\n":"Here's the longer story behind this one.\n")+topic+". "+(d?"No rig, no engine install — one HTML file and a lot of named techniques.":"Process over hype, numbers over adjectives.")+"\n"+(val("offer")||"Follow for the next one.")+"\n"+tags;
+ const c3="Day one of posting "+topic+" until it finds its people."+e+"\n"+(tone==="Hype"?"This is the one. Watch the feet.":"Watch closely — the detail is the point.")+"\nComment what I should build next.\n"+tags;
+ return"CAPTIONS — "+topic+"  (voice: "+(vt.short?"short lines":"longer lines")+(vt.emoji?", emoji":"")+", tone: "+tone+")\n\n— A (direct) —\n"+c1+"\n\n— B (story) —\n"+c2+"\n\n— C (series) —\n"+c3;
+}
+/* ---------- 6 Weekly review ---------- */
+function addRow(post,pillar,views,likes,comments,shares,saves,follows){
+ const ps=pillars();const tr=document.createElement("tr");
+ tr.innerHTML='<td><input class="r-post" value="'+esc(post||"")+'" placeholder="Post title"></td>'+
+ '<td><select class="r-pillar">'+ps.map(p=>'<option'+(p===pillar?" selected":"")+'>'+esc(p)+'</option>').join("")+'</select></td>'+
+ ["views","likes","comments","shares","saves","follows"].map((k,i)=>'<td><input class="r-num" type="number" min="0" value="'+([views,likes,comments,shares,saves,follows][i]||0)+'"></td>').join("")+
+ '<td class="r-eng">—</td><td><button class="r-del" aria-label="Delete row">✕</button></td>';
+ tr.querySelector(".r-del").onclick=()=>{tr.remove();runReview()};
+ $("revTable").querySelector("tbody").appendChild(tr);
+}
+function reviewData(){
+ return[...$("revTable").querySelectorAll("tbody tr")].map(tr=>{
+  const n=[...tr.querySelectorAll(".r-num")].map(i=>parseFloat(i.value)||0);
+  const eng=n[0]>0?(n[1]+n[2]+n[3]+n[4])/n[0]*100:0;
+  tr.querySelector(".r-eng").textContent=n[0]>0?eng.toFixed(1)+"%":"—";
+  return{post:tr.querySelector(".r-post").value||"(untitled)",pillar:tr.querySelector(".r-pillar").value,views:n[0],likes:n[1],comments:n[2],shares:n[3],saves:n[4],follows:n[5],eng};
+ }).filter(r=>r.views>0||r.likes>0);
+}
+function runReview(){
+ const rows=reviewData();
+ if(!rows.length){$("reviewOut").textContent="Add at least one post with views, then run the review.";$("reviewStats").innerHTML="";return""}
+ const tot=k=>rows.reduce((a,r)=>a+r[k],0);
+ const avgEng=rows.reduce((a,r)=>a+r.eng,0)/rows.length;
+ const best=rows.slice().sort((a,b)=>b.eng-a.eng)[0],worst=rows.slice().sort((a,b)=>a.eng-b.eng)[0];
+ const byPillar={};rows.forEach(r=>{(byPillar[r.pillar]=byPillar[r.pillar]||[]).push(r)});
+ const pillarAvg=Object.entries(byPillar).map(([p,rs])=>[p,rs.reduce((a,r)=>a+r.eng,0)/rs.length,rs.length]).sort((a,b)=>b[1]-a[1]);
+ const saveRate=tot("views")?tot("saves")/tot("views")*100:0,shareRate=tot("views")?tot("shares")/tot("views")*100:0;
+ const recs=[];
+ recs.push("Double down on "+pillarAvg[0][0]+" (avg "+pillarAvg[0][1].toFixed(1)+"% eng) — schedule 2 more next week, same format as '"+best.post+"'.");
+ if(pillarAvg.length>1)recs.push(pillarAvg[pillarAvg.length-1][0]+" is weakest ("+pillarAvg[pillarAvg.length-1][1].toFixed(1)+"%) — change the hook style before cutting the pillar.");
+ if(saveRate<1)recs.push("Save rate "+saveRate.toFixed(2)+"% is low — add a checklist/breakdown carousel people keep.");
+ else recs.push("Save rate "+saveRate.toFixed(2)+"% is healthy — saves are your algorithm fuel; make one save-bait post weekly.");
+ if(shareRate<0.5)recs.push("Share rate "+shareRate.toFixed(2)+"% — add a 'send this to…' line and an identity hook.");
+ if(tot("comments")<rows.length*3)recs.push("Comments are thin — end captions with one specific question, reply within the first hour.");
+ if(tot("follows")===0)recs.push("No follows attributed — pin your best post and make the bio offer match the CTA.");
+ else recs.push(tot("follows")+" follows this week — check which post drove them and remake it with a new hook.");
+ recs.push("Remake '"+best.post+"' in 14 days with a contrast hook; retire the format of '"+worst.post+"' for now.");
+ $("reviewStats").innerHTML='<span class="stat"><b>'+rows.length+'</b> posts</span><span class="stat"><b>'+tot("views").toLocaleString()+'</b> views</span><span class="stat"><b>'+avgEng.toFixed(1)+'%</b> avg eng</span><span class="stat"><b>'+tot("saves")+'</b> saves</span><span class="stat"><b>'+tot("shares")+'</b> shares</span><span class="stat"><b>'+tot("follows")+'</b> follows</span>';
+ const t="WEEKLY REVIEW\nBest: "+best.post+" ("+best.pillar+", "+best.eng.toFixed(1)+"% eng, "+best.views.toLocaleString()+" views)\nWeakest: "+worst.post+" ("+worst.pillar+", "+worst.eng.toFixed(1)+"%)\nPillars by avg engagement: "+pillarAvg.map(p=>p[0]+" "+p[1].toFixed(1)+"% ("+p[2]+")").join(" · ")+"\n\nNext week:\n"+recs.map((r,i)=>(i+1)+". "+r).join("\n");
+ $("reviewOut").textContent=t;return t;
+}
+/* ---------- 6 prompts ---------- */
+function promptsText(){
+ const niche=val("niche"),aud=val("audience"),offer=val("offer"),goal=val("goal"),ps=pillars().join(", "),plat=$("platform").value,tone=$("tone").value,voice=val("voice");
+ return[
+ "PROMPT 1 — AUDIENCE MAP\nYou are a content strategist. My niche: "+niche+". Audience: "+aud+". Offer: "+offer+". Goal: "+goal+". Build an audience map: 4 segments, what each wants, what stops them engaging, the exact words they use, and one posting rule per segment. Be specific, no generic advice.",
+ "PROMPT 2 — CONTENT PILLARS\nTurn this into 4 content pillars ("+ps+") for "+plat+". For each: what belongs, 3 example posts, best format, weekly cadence, and the CTA that leads to: "+offer+".",
+ "PROMPT 3 — 30-DAY CALENDAR\nBuild a 30-day "+plat+" calendar, "+$("freq").value+" posts/week, rotating my pillars ("+ps+"). Table: day, pillar, format, hook (first 2 seconds), CTA. No repeated hooks. Goal: "+goal+".",
+ "PROMPT 4 — HOOK FACTORY\nWrite 20 hooks for a post about [TOPIC] in "+niche+", grouped: curiosity, contrast, number, mistake, identity. Tone: "+tone+". Each under 12 words, speakable in 2 seconds, no clickbait the post can't pay off.",
+ "PROMPT 5 — CAPTION WRITER\nWrite 3 captions for [TOPIC] in my voice. Voice sample:\n\""+voice+"\"\nMatch sentence length and emoji habits. End each with one CTA toward: "+offer+". Add 6–8 hashtags my audience actually follows.",
+ "PROMPT 6 — WEEKLY REVIEW\nHere are this week's stats [PASTE TABLE: post, pillar, views, likes, comments, shares, saves, follows]. Compute engagement rate per post, rank pillars, name the best/weakest post and why, then give 5 concrete changes for next week tied to my goal: "+goal+"."
+ ].join("\n\n———\n\n");
+}
+/* ---------- generate / export ---------- */
+function generate(){
+ seed=7;save();
+ $("mapOut").textContent=audienceMap();
+ renderPillars();renderCalendar();
+ $("hooksOut").textContent=hooksFor(val("hookTopic"));
+ $("capsOut").textContent=captionsFor(val("capTopic"),val("capHook"));
+ $("promptsOut").textContent=promptsText();
+ runReview();
+}
+function fullMarkdown(){
+ return"# Content System — "+(val("niche")||"Creator")+"\n\nPlatform: "+$("platform").value+" · Tone: "+$("tone").value+" · "+$("freq").value+" posts/week\n\n## 1 Audience Map\n\n```\n"+audienceMap()+"\n```\n\n## 2 Pillars\n\n```\n"+pillarText()+"\n```\n\n"+calendarMarkdown()+"\n## 4 Hook Factory\n\n```\n"+hooksFor(val("hookTopic"))+"\n```\n\n## 5 Captions\n\n```\n"+captionsFor(val("capTopic"),val("capHook"))+"\n```\n\n## 6 Weekly Review\n\n```\n"+($("reviewOut").textContent||"")+"\n```\n\n## The 6 Prompts\n\n"+promptsText()+"\n";
+}
+function download(name,text,type){const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([text],{type:type||"text/markdown"}));a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000)}
+/* ---------- wire ---------- */
+$("menuBtn").onclick=function(){const o=document.body.classList.toggle("ui-open");this.setAttribute("aria-expanded",o);this.textContent=o?"✕":"☰"};
+document.querySelectorAll(".tabs button").forEach(b=>b.onclick=()=>{
+ document.querySelectorAll(".tabs button").forEach(x=>x.setAttribute("aria-selected",x===b?"true":"false"));
+ document.querySelectorAll(".tabpane").forEach(p=>p.hidden=p.id!=="pane-"+b.dataset.tab);
+});
+document.querySelectorAll("[data-copy]").forEach(b=>b.onclick=()=>copyText($(b.dataset.copy).textContent));
+$("genBtn").onclick=()=>{generate();toast("System generated ✓")};
+$("shuffleBtn").onclick=()=>{seed=Math.floor(Math.random()*1e6)+1;renderCalendar();save();toast("Calendar shuffled 🎲")};
+$("hooksBtn").onclick=()=>{$("hooksOut").textContent=hooksFor(val("hookTopic"));save()};
+$("capsBtn").onclick=()=>{$("capsOut").textContent=captionsFor(val("capTopic"),val("capHook"));save()};
+$("addRowBtn").onclick=()=>addRow("","","","","","","","");
+$("reviewBtn").onclick=()=>{runReview();toast("Review done ✓")};
+$("calCopyBtn").onclick=()=>copyText(calendarMarkdown());
+const doExport=()=>download("content-system-30-day.md",fullMarkdown());
+$("exportBtn").onclick=doExport;$("exportBtn2").onclick=doExport;
+$("copyAllBtn").onclick=()=>copyText(promptsText());
+$("dinoBtn").onclick=()=>{applyPreset(DINO);toast("🦖 Dinosaur preset loaded")};
+$("blankBtn").onclick=()=>{applyPreset(BLANK);toast("Blank niche — fill it in")};
+["platform","tone","freq"].forEach(id=>$(id).onchange=generate);
+load();
+addRow("Raptor pounce close-up","Dinosaur Builds",18400,1420,96,210,340,58);
+addRow("Secret Island golden hour","Kualoa Field",9200,880,64,95,120,31);
+addRow("15 animation terms","Rigged Models",12600,940,71,160,410,44);
+addRow("Panorama stitch demo","Creator Tools",4800,310,22,40,150,12);
+generate();
+/* CONTENT_SYSTEM_APP_END */
+</script>
+</body></html>
